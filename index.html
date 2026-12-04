@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vietaquest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: jeu de balade joyeux pour familles du monde entier, phrases courtes, Gabi parle aux enfants.
+   IDEA: un album de vignettes : chaque lieu reste en noir et blanc tant qu'on n'est pas allé le photographier.
+   PICTURE: la vraie carte de Marseille (OpenStreetMap) avec ses zones, puis le viseur photo.
+   COLOUR and TYPE: bleu clair, blanc, sable, lavande ; textes bleu nuit ; or pour les insolites. Baloo 2 + Nunito.
+   LAYOUT: un téléphone de jeu centré, en-tête, vue, Gabi en bas. */
+:root{color-scheme:light;--bleu:#9ED8F5;--mer:#C6E9FB;--sable:#EEDFC2;--terre:#F7F0E1;--lav:#B9A7E8;--lav2:#E9E3F8;--lav3:#6E58C8;--nuit:#1F2A50;--nuit2:#4A5578;--or:#E8B94A;--blanc:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(180deg,#9ED8F5 0%,#CFEBFA 55%,#EEDFC2 100%);color:var(--nuit);font:16px/1.5 Nunito,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,h4{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,.btn{font:800 16px/1.1 Nunito,sans-serif;border-radius:999px;min-height:48px;padding:0 20px;cursor:pointer;color:var(--nuit);background:var(--blanc);box-shadow:0 3px 0 var(--nuit);border:2px solid var(--nuit);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--nuit)}
+button:focus-visible{outline:3px solid var(--lav);outline-offset:3px}
+.pri{background:var(--nuit);color:#fff}.lav{background:var(--lav)}
+button[disabled]{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{position:relative;margin:0 auto;width:100%;max-width:440px;height:100dvh;background:var(--blanc);display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:600px){.app{height:min(900px,calc(100dvh - 40px));margin-top:20px;border-radius:34px;border:3px solid var(--nuit);box-shadow:0 18px 50px rgba(31,42,80,.25)}}
+.view{position:absolute;inset:0;display:none;flex-direction:column}
+.view.on{display:flex}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--blanc);border-bottom:2px solid var(--nuit);z-index:3}
+.logo{font-family:"Baloo 2";font-weight:800;font-size:20px;letter-spacing:.2px;white-space:nowrap}
+.logo span{color:var(--lav3)}
+.chips{display:flex;gap:6px}
+.chip{min-height:40px;padding:0 12px;font-size:13.5px;box-shadow:0 2px 0 var(--nuit)}
+.toast{position:absolute;left:50%;top:66px;transform:translateX(-50%);background:var(--nuit);color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;font-size:14px;z-index:40;max-width:90%;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+<div class="app" id="app">
+<div class="toast" id="toast" role="status"></div>
+
+<style>
+#accueil{background:linear-gradient(180deg,var(--bleu) 0%,#DDF2FC 52%,var(--sable) 100%);padding:22px 22px 18px;align-items:center;text-align:center;gap:12px;overflow:auto}
+#accueil h1{font-size:50px;font-weight:800}
+#accueil h1 span{color:var(--lav3)}
+.tag{font-weight:700;font-size:16.5px;margin:0;color:var(--nuit2)}
+.hero{width:min(170px,44vw)}
+.langs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+.langs button{min-height:44px;padding:0 4px;font-size:14px;box-shadow:0 2px 0 var(--nuit)}
+.langs button[aria-pressed=true]{background:var(--lav)}
+.lbl{font-weight:800;font-size:14px;margin:0}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:7px;width:100%;text-align:left}
+.steps li{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.75);border:2px solid var(--nuit);border-radius:16px;padding:7px 11px;font-weight:700;font-size:14.5px;line-height:1.3}
+.steps b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--lav);display:grid;place-items:center;font-family:"Baloo 2";font-size:17px}
+.go{display:grid;gap:9px;width:100%}
+.note{font-size:12.5px;color:var(--nuit2);margin:0}
+</style>
+<section class="view on" id="accueil" aria-label="Vietaquest">
+  <h1>Vieta<span>quest</span></h1>
+  <p class="tag" data-i="tagline"></p>
+  <img class="hero" src="img/gabi-content.png" alt="Gabi">
+  <p class="lbl" data-i="chooseLang"></p>
+  <div class="langs" id="langs">
+    <button data-l="fr">Français</button><button data-l="en">English</button><button data-l="it">Italiano</button><button data-l="es">Español</button>
+  </div>
+  <ol class="steps"><li><b>1</b><span data-i="step1"></span></li><li><b>2</b><span data-i="step2"></span></li><li><b>3</b><span data-i="step3"></span></li></ol>
+  <div class="go"><button class="pri" id="goDemo" data-i="playDemo"></button><button id="goGps" data-i="playGps"></button></div>
+  <p class="note" data-i="note"></p>
+</section>
+
+<style>
+.mapwrap{position:relative;flex:1;background:var(--mer);touch-action:none;overflow:hidden}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.zoom{position:absolute;right:10px;top:10px;display:grid;gap:8px;z-index:2}
+.zoom button{width:44px;min-height:44px;padding:0;font-size:22px}
+.osm{position:absolute;left:6px;bottom:4px;font-size:10.5px;color:var(--nuit2);background:rgba(255,255,255,.75);padding:1px 6px;border-radius:6px;z-index:2}
+.sheet{display:flex;gap:10px;align-items:flex-end;padding:10px 12px 12px;background:var(--blanc);border-top:2px solid var(--nuit);z-index:3}
+.sheet img{width:74px;flex:none;margin-bottom:-6px}
+.say{flex:1;display:grid;gap:9px}
+.bubble{position:relative;background:var(--lav2);border:2px solid var(--nuit);border-radius:16px;padding:9px 12px;font-weight:700;font-size:14.5px;line-height:1.35;margin:0}
+.bubble::before{content:"";position:absolute;left:-9px;bottom:14px;width:14px;height:14px;background:var(--lav2);border-left:2px solid var(--nuit);border-bottom:2px solid var(--nuit);transform:rotate(45deg)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts button{flex:1;min-height:44px;font-size:15px;padding:0 12px}
+@keyframes pulse{0%{opacity:.95}50%{opacity:.35}100%{opacity:.95}}
+.inzone{animation:pulse 1.4s infinite}
+.around{position:absolute;left:0;right:0;bottom:0;height:82%;background:var(--blanc);border-top:3px solid var(--nuit);border-radius:24px 24px 0 0;z-index:20;display:flex;flex-direction:column;transform:translateY(105%);transition:transform .3s}
+.around.on{transform:none}
+.ahead{flex:none;display:flex;justify-content:space-between;align-items:center;padding:12px 14px 6px}
+.ahead h3{font-size:23px}
+.cats{flex:none;display:flex;flex-wrap:wrap;gap:7px;padding:4px 14px 12px;border-bottom:2px solid var(--lav2)}
+.cats button{flex:none;min-height:40px;font-size:14px;padding:0 13px;box-shadow:0 2px 0 var(--nuit);white-space:nowrap}
+.cats button[aria-pressed=true]{background:var(--nuit);color:#fff}
+.alist{flex:1;min-height:0;list-style:none;margin:0;padding:12px 14px 16px;overflow:auto;display:grid;gap:8px;align-content:start}
+.alist button{width:100%;justify-content:flex-start;text-align:left;border-radius:16px;min-height:58px;padding:8px 12px;gap:12px;box-shadow:0 2px 0 var(--nuit)}
+.dot{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--nuit);display:grid;place-items:center}
+.dot svg{width:17px;height:17px}
+.ainfo{display:grid;gap:1px;flex:1}
+.ainfo b{font-size:15px;line-height:1.2}
+.ainfo span{font-size:12.5px;font-weight:700;color:var(--nuit2)}
+.found{flex:none;font-size:11.5px;font-weight:800;background:var(--lav2);border-radius:999px;padding:3px 8px}
+</style>
+<section class="view" id="carte" aria-label="Carte">
+  <header class="top"><div class="logo">Vieta<span>quest</span></div>
+    <div class="chips"><button class="chip" id="langBtn" aria-label="Langue">FR</button><button class="chip" id="toAround" data-i="aroundShort"></button><button class="chip" id="toAlbum"><span data-i="album"></span>&nbsp;<span id="cnt">0</span></button></div></header>
+  <div class="mapwrap" id="mapwrap">
+    <svg id="map" role="img" aria-label="Marseille"></svg>
+    <div class="zoom"><button id="zin" aria-label="+">+</button><button id="zout" aria-label="−">−</button><button id="zme" aria-label="GPS"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="4" fill="none" stroke="#1F2A50" stroke-width="2.2"/><path d="M10 1v4M10 15v4M1 10h4M15 10h4" stroke="#1F2A50" stroke-width="2.2"/></svg></button></div>
+    <div class="osm" data-i="osm"></div>
+    <div class="around" id="around" aria-label="Autour de moi">
+      <div class="ahead"><h3 data-i="around"></h3><button class="chip" id="aClose" data-i="close"></button></div>
+      <div class="cats" id="cats"></div>
+      <ul class="alist" id="alist"></ul>
+    </div>
+  </div>
+  <div class="sheet"><img id="sheetGabi" src="img/gabi-montre.png" alt="Gabi"><div class="say"><p class="bubble" id="sheetMsg">…</p><div class="acts" id="acts"></div></div></div>
+</section>
+
+<style>
+#tir{background:var(--nuit);color:#fff}
+#tir .top{background:var(--nuit);color:#fff;border-color:#000}
+#tir .top .chip{background:transparent;color:#fff;border-color:#fff;box-shadow:none}
+#tirNom{font-family:"Baloo 2";font-weight:800;font-size:20px;line-height:1.1}
+.vf{position:relative;flex:1;margin:12px;border-radius:22px;overflow:hidden;background:#cfe9f8}
+.vis{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:filter .7s}
+.bw{filter:grayscale(1) contrast(.9) brightness(1.05)}
+.phc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;color:var(--nuit)}
+.phc svg{width:38%;max-width:120px;height:auto}
+.phc b{font:800 24px/1.1 "Baloo 2"}
+.phc span{font-weight:800;font-size:14px;opacity:.75}
+.c-must{background:linear-gradient(160deg,#9ED8F5,#fff)}.c-odd{background:linear-gradient(160deg,#F6E3A9,#fff)}.c-nature{background:linear-gradient(160deg,#BFE6FA,#E9E3F8)}.c-culture{background:linear-gradient(160deg,#E9E3F8,#fff)}.c-food{background:linear-gradient(160deg,#EEDFC2,#fff)}
+.corner{position:absolute;width:34px;height:34px;border:4px solid #fff;opacity:.9;z-index:2}
+.c1{left:14px;top:14px;border-right:0;border-bottom:0;border-radius:10px 0 0 0}.c2{right:14px;top:14px;border-left:0;border-bottom:0;border-radius:0 10px 0 0}.c3{left:14px;bottom:14px;border-right:0;border-top:0;border-radius:0 0 0 10px}.c4{right:14px;bottom:14px;border-left:0;border-top:0;border-radius:0 0 10px 0}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .4s;z-index:3}
+.flash.on{opacity:1;transition:none}
+.hint{margin:0 16px;text-align:center;font-weight:700;font-size:15px;color:#DDE6F7}
+.shoot{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 16px 16px}
+.shutter{width:78px;height:78px;min-height:78px;border-radius:50%;padding:0;background:#fff;border:6px solid var(--lav);box-shadow:0 0 0 3px #fff}
+.shutter:active{transform:scale(.94)}
+.link{background:none;border:0;box-shadow:none;color:#DDE6F7;text-decoration:underline;min-height:40px;font-size:14px}
+.file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+</style>
+<section class="view" id="tir" aria-label="Photo">
+  <header class="top"><div id="tirNom"></div><button class="chip" id="tirBack" data-i="map"></button></header>
+  <div class="vf" id="vf"><div id="vfVis"></div><span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span><div class="flash" id="flash"></div></div>
+  <p class="hint" data-i="vfHint"></p>
+  <div class="shoot"><button class="shutter" id="shutter" aria-label="Photo"></button><button class="link" id="alt"></button></div>
+  <input class="file" type="file" id="cam" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
+</section>
+
+<style>
+#vignette{background:linear-gradient(180deg,var(--lav2),var(--blanc) 60%);overflow:auto}
+.scene{perspective:1200px;padding:16px 18px 6px}
+.card{position:relative;width:100%;max-width:330px;margin:0 auto;aspect-ratio:3/4.4;transition:transform .6s;transform-style:preserve-3d;cursor:pointer}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;border:3px solid var(--nuit);background:var(--blanc);box-shadow:0 6px 0 var(--nuit);padding:12px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.card.leg .face{border-color:var(--or);box-shadow:0 6px 0 #B98A1E}
+.back{transform:rotateY(180deg);background:var(--terre)}
+.ph{position:relative;flex:1;border-radius:14px;overflow:hidden;background:var(--bleu)}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.badge{font-weight:800;font-size:12.5px;padding:3px 10px;border-radius:999px;border:2px solid var(--nuit)}
+.r-commune{background:var(--sable)}.r-rare{background:var(--bleu)}.r-epique{background:var(--lav)}.r-legendaire{background:var(--nuit);color:var(--or)}
+.k-odd{background:var(--or)}.k-nature{background:var(--bleu)}.k-culture{background:var(--lav)}.k-food{background:var(--sable)}
+.num{font-weight:800;font-size:12.5px;color:var(--nuit2)}
+.face h3{font-size:23px}
+.sub{margin:0;font-size:12.5px;color:var(--nuit2);font-weight:700}
+.back h4{font-size:22px}
+.say2{display:flex;gap:8px;align-items:flex-end}
+.say2 img{width:70px;flex:none}
+.say2 .bubble{font-size:14.5px}
+.say2 .bubble::before{left:auto;right:-9px;transform:rotate(-135deg)}
+.parents{background:var(--blanc);border:2px dashed var(--nuit2);border-radius:14px;padding:8px 12px;font-size:14px}
+.parents b{display:block;font-family:"Baloo 2";font-size:16px}
+.vacts{display:grid;gap:10px;padding:14px 18px 20px;max-width:380px;margin:0 auto;width:100%}
+.vacts .row{display:flex;gap:10px}.vacts .row>*{flex:1}
+</style>
+<section class="view" id="vignette" aria-label="Vignette">
+  <div class="scene"><div class="card" id="card">
+    <div class="face front"><div class="ph" id="vVis"></div><div class="meta"><span class="badge" id="vBadge"></span><span class="num" id="vNum"></span></div><h3 id="vNom"></h3><p class="sub" id="vSub"></p></div>
+    <div class="face back"><h4 data-i="story"></h4><div class="say2"><p class="bubble" id="vAnec"></p><img src="img/gabi-montre.png" alt="Gabi"></div><div class="parents"><b data-i="parents"></b><span id="vPar"></span></div></div>
+  </div></div>
+  <div class="vacts"><button class="lav" id="vFlip" data-i="flip"></button><div class="row"><button id="vPhoto" data-i="myPhoto"></button><button class="pri" id="vOk"></button></div></div>
+</section>
+
+<style>
+#album{background:var(--terre)}
+.abody{flex:1;overflow:auto;padding:16px 16px 24px;display:grid;gap:16px;align-content:start}
+.prog{display:grid;gap:6px}
+.prog h2{font-size:26px}
+.bar{height:14px;border-radius:999px;background:var(--blanc);border:2px solid var(--nuit);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--lav);width:0;transition:width .5s}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.slot{border:2px solid var(--nuit);border-radius:14px;background:var(--blanc);overflow:hidden;display:flex;flex-direction:column;align-items:stretch;padding:0;min-height:0;box-shadow:0 3px 0 var(--nuit);text-align:left;font:inherit}
+.slot .sv{position:relative;aspect-ratio:1;overflow:hidden}
+.slot .sv>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot .sv .phc{padding:8px;gap:4px}.slot .sv .phc b{font-size:12px}.slot .sv .phc span{display:none}
+.slot>span{font-size:11.5px;font-weight:800;padding:5px 6px;line-height:1.2}
+.slot.empty{box-shadow:none;border-style:dashed}
+.slot.leg{border-color:var(--or)}
+.box{background:var(--blanc);border:2px solid var(--nuit);border-radius:18px;padding:12px;display:grid;gap:8px}
+.box h3{font-size:20px}
+#mini{width:100%;height:auto;display:block;border-radius:12px;background:var(--mer)}
+.order{background:var(--nuit);color:#fff;border-radius:18px;padding:14px;display:grid;gap:10px}
+.order h3{font-size:21px}
+.order p{margin:0;font-size:14.5px}
+.order button{background:var(--or);border-color:#fff}
+.small{display:flex;gap:10px;flex-wrap:wrap}
+.small button{min-height:44px;font-size:14px;flex:1}
+.modal{position:absolute;inset:0;background:rgba(31,42,80,.55);display:grid;place-items:center;padding:20px;z-index:30}
+.modal[hidden]{display:none}
+.mbox{background:var(--blanc);border:3px solid var(--nuit);border-radius:22px;padding:18px;display:grid;gap:12px;max-width:360px;text-align:center}
+.mbox img{width:110px;margin:0 auto}
+.code{font:800 30px "Baloo 2";letter-spacing:2px;background:var(--lav2);border-radius:12px;padding:6px}
+</style>
+<section class="view" id="album" aria-label="Album">
+  <header class="top"><div class="logo" data-i="albumTitle"></div><button class="chip" id="albBack" data-i="map"></button></header>
+  <div class="abody">
+    <div class="prog"><h2 id="aTitre"></h2><div class="bar"><i id="aBar"></i></div></div>
+    <div class="grid" id="grid"></div>
+    <div class="box"><h3 id="tTitre"></h3><p class="sub" id="tEmpty"></p><div class="grid" id="tgrid"></div></div>
+    <div class="box"><h3 data-i="route"></h3><svg id="mini" role="img" aria-label="Parcours"></svg><p class="sub" id="parcTxt"></p></div>
+    <div class="order"><h3 data-i="bookTitle"></h3><p id="ordTxt"></p><button id="btnOrder" data-i="order"></button></div>
+    <div class="small"><button id="btnFill" data-i="fill"></button><button id="btnReset" data-i="reset"></button></div>
+  </div>
+  <div class="modal" id="modal" hidden><div class="mbox"><img src="img/gabi-clin-oeil.png" alt=""><h3 data-i="modalTitle"></h3><p data-i="modalTxt"></p><div class="code" id="code"></div><p class="sub" data-i="modalSub"></p><button class="pri" id="mClose" data-i="great"></button></div></div>
+</section>
+</div>
+
+<script src="data-carte.js"></script>
+<script src="data-lieux.js"></script>
+<script src="textes.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const LANGS=['fr','en','it','es'];
+const S={lang:'fr',mode:'demo',player:{lat:43.3009,lon:5.3796},acc:0,cap:{},order:[],code:''};
+try{const s=JSON.parse(localStorage.getItem('vietaquest-v2')||'null');if(s&&s.cap){Object.assign(S,s);S.mode='demo'}}catch(e){}
+if(!S.code)S.code='VQ-'+Math.random().toString(36).slice(2,6).toUpperCase();
+const save=()=>{try{localStorage.setItem('vietaquest-v2',JSON.stringify(S))}catch(e){}};
+if(!S.lang||!LANGS.includes(S.lang)){const n=(navigator.language||'fr').slice(0,2);S.lang=LANGS.includes(n)?n:'fr'}
+const X=window.VQ_TXT;
+const t=(k,v)=>{let s=(X.ui[S.lang]&&X.ui[S.lang][k])||X.ui.fr[k]||k;if(v)for(const a in v)s=s.split('{'+a+'}').join(v[a]);return s};
+const loc=o=>o?(o[S.lang]||o.fr):'';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- lieux ---------- */
+const CAT=X.cats;
+const MUST=X.must.map((m,i)=>Object.assign({id:m.id,kind:'must',i,img:'img/lieux/'+String(i+1).padStart(2,'0')+'.jpg'},m));
+const ODD=X.odd.map((m,i)=>Object.assign({id:'o'+i,kind:'odd',type:'odd',r:70},m));
+const POI=(window.VQ_POI||[]).map((p,i)=>{const ty=X.types[p[2]];return{id:'p'+i,kind:ty?ty.cat:'culture',type:p[2],lat:p[0],lon:p[1],r:45,n:{fr:p[3],en:p[4]||p[3],it:p[5]||p[3],es:p[6]||p[3]}}});
+const ALL=MUST.concat(ODD,POI);const BYID={};ALL.forEach(p=>BYID[p.id]=p);
+const nm=p=>loc(p.n);
+const typeLabel=p=>p.kind==='must'?loc(X.rar[p.ra]):p.kind==='odd'?loc(p.lab||X.oddL):loc((X.types[p.type]||X.types.attraction).l);
+const story=p=>p.kind==='must'||p.kind==='odd'?loc(p.a):loc((X.types[p.type]||X.types.attraction).g);
+const parentsTxt=p=>p.kind==='must'?loc(p.p):p.kind==='food'?t('foodParents'):t('treasureParents');
+const ICON={must:'<path d="M24 5l5.8 11.8 13 1.9-9.4 9.2 2.2 13L24 34.8l-11.6 6.1 2.2-13-9.4-9.2 13-1.9z"/>',odd:'<path d="M24 3l4.5 16.5L45 24l-16.5 4.5L24 45l-4.5-16.5L3 24l16.5-4.5z"/>',nature:'<circle cx="24" cy="18" r="13"/><path d="M24 31v14M16 45h16"/>',culture:'<path d="M5 17L24 6l19 11zM10 20v17M19 20v17M29 20v17M38 20v17M5 41h38"/>',food:'<path d="M14 5v13a5 5 0 0010 0V5M19 5v39M34 5c-5 4-5 16 0 19v20"/>'};
+const icon=(k,col)=>`<svg viewBox="0 0 48 48" aria-hidden="true" fill="${col||'none'}" stroke="#1F2A50" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${ICON[k]||ICON.culture}</svg>`;
+const visual=(p,photo,cls)=>photo?`<img class="vis ${cls||''}" src="${esc(photo)}" alt="">`:p.kind==='must'?`<img class="vis ${cls||''}" src="${p.img}" alt="">`:`<div class="vis phc c-${p.kind} ${cls||''}">${icon(p.kind,CAT[p.kind].c)}<b>${esc(nm(p))}</b><span>${esc(typeLabel(p))}</span></div>`;
+
+/* ---------- géo ---------- */
+const LON0=5.295,LAT0=43.318,KX=81070,KY=111130;
+const PX=lon=>(lon-LON0)*KX,PY=lat=>(LAT0-lat)*KY,toLL=(x,y)=>({lon:x/KX+LON0,lat:LAT0-y/KY});
+const dist=(a,b)=>{const R=6371000,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const fmtD=m=>m<1000?Math.max(10,Math.round(m/10)*10)+' m':(m/1000).toFixed(1).replace('.',S.lang==='en'?'.':',')+' km';
+const mins=m=>Math.max(1,Math.round(m/75));
+const dirOf=(a,b)=>{const y=(b.lat-a.lat)*KY,x=(b.lon-a.lon)*KX,ang=(Math.atan2(x,y)*180/Math.PI+360)%360;return X.dirs[S.lang][Math.round(ang/45)%8]};
+let toastT;const toast=s=>{const e=$('toast');e.textContent=s;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)};
+const show=v=>{document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));if(v==='carte'){fitVB();sheet()}if(v==='album')renderAlbum()};
+
+/* ---------- textes ---------- */
+function applyLang(){document.documentElement.lang=S.lang;document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+  $('langBtn').textContent=S.lang.toUpperCase();document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===S.lang));
+  $('cnt').textContent=Object.keys(S.cap).length;drawLabels();drawPins();if($('carte').classList.contains('on'))sheet();if($('around').classList.contains('on'))renderAround();if($('album').classList.contains('on'))renderAlbum()}
+document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{S.lang=b.dataset.l;save();applyLang()});
+$('langBtn').onclick=()=>{S.lang=LANGS[(LANGS.indexOf(S.lang)+1)%4];save();applyLang()};
+
+/* ---------- carte ---------- */
+const svg=$('map'),NS='http://www.w3.org/2000/svg',M=window.VQ_MAP||{streets:{}};
+const mk=(tag,at)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);return e};
+const base=mk('g',{});svg.appendChild(base);
+base.appendChild(mk('rect',{x:-20000,y:-20000,width:60000,height:60000,fill:'#C6E9FB'}));
+base.appendChild(mk('path',{d:M.land||'',fill:'#F7F0E1',stroke:'#1F2A50','stroke-width':1.3,'vector-effect':'non-scaling-stroke'}));
+base.appendChild(mk('path',{d:M.islands||'',fill:'#F7F0E1',stroke:'#1F2A50','stroke-width':1.3,'vector-effect':'non-scaling-stroke'}));
+base.appendChild(mk('path',{d:M.parks||'',fill:'#E4DCF5'}));
+[['d','#ffffff',1.6],['e','#D3C8F0',1.3],['c','#ffffff',2.6],['b','#ffffff',3.6],['a','#FFE7A8',4.6]].forEach(([c,col,w])=>base.appendChild(mk('path',{d:(M.streets||{})[c]||'',fill:'none',stroke:col,'stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke'})));
+const labels=mk('g',{'font-family':'Baloo 2, sans-serif','font-weight':700,'text-anchor':'middle',fill:'#4A5578'});svg.appendChild(labels);
+const layer=mk('g',{});svg.appendChild(layer);
+let vb={x:0,y:0,w:2200,h:3000},k=6;
+function drawLabels(){let h='';X.quartiers.forEach(q=>{h+=`<text x="${PX(q[2])}" y="${PY(q[1])}" font-size="${13*k}" opacity=".75" stroke="#F7F0E1" stroke-width="${4*k}" paint-order="stroke">${esc(q[0])}</text>`});
+  h+=`<text x="${PX(5.333)}" y="${PY(43.295)}" font-size="${17*k}" fill="#3d7fae" opacity=".8">${esc(t('sea'))}</text>`;labels.innerHTML=h}
+function setVB(){svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);const nk=vb.w/(svg.clientWidth||400);if(Math.abs(nk-k)/k>.01){k=nk;drawLabels()}drawPins()}
+function fitVB(c){const W=svg.clientWidth||400,H=svg.clientHeight||600;const cx=c?PX(c.lon):vb.x+vb.w/2,cy=c?PY(c.lat):vb.y+vb.h/2;vb.h=vb.w*H/W;vb.x=cx-vb.w/2;vb.y=cy-vb.h/2;setVB()}
+function zone(){let best=null,bd=1e9;ALL.forEach(p=>{const d=dist(S.player,p);if(d<=p.r&&d<bd){bd=d;best=p}});return best}
+let sel=null;
+function drawPins(){
+  const z=zone(),x0=vb.x,x1=vb.x+vb.w,y0=vb.y,y1=vb.y+vb.h,near=k<2.4;let h='',n=0;
+  const inV=(x,y)=>x>x0-50&&x<x1+50&&y>y0-50&&y<y1+50;
+  ALL.forEach(p=>{if(p.kind==='must'||p.kind==='odd')return;const x=PX(p.lon),y=PY(p.lat);if(!inV(x,y)||n>350)return;
+    if(!near&&!(S.cap[p.id])&&dist(S.player,p)>320&&sel!==p)return;n++;
+    const got=S.cap[p.id],r=(sel===p?8:5.5)*k;
+    h+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${got?'#1F2A50':CAT[p.kind].c}" stroke="#1F2A50" stroke-width="${1.6*k}"/>`});
+  if(z){h=`<circle cx="${PX(z.lon)}" cy="${PY(z.lat)}" r="${z.r}" fill="#B9A7E8" fill-opacity=".35" stroke="#6E58C8" stroke-width="${2*k}" class="inzone"/>`+h}
+  MUST.concat(ODD).forEach(p=>{const x=PX(p.lon),y=PY(p.lat),got=S.cap[p.id],must=p.kind==='must';
+    if(!z||z!==p)h+=`<circle cx="${x}" cy="${y}" r="${p.r}" fill="#B9A7E8" fill-opacity=".12" stroke="#6E58C8" stroke-width="${1.4*k}" stroke-dasharray="${5*k} ${4*k}"/>`;
+    const c=must?X.rarc[p.ra]:'#E8B94A',r=(must?11:8.5)*k;
+    h+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${got?c:'#fff'}" stroke="${must?'#1F2A50':'#B98A1E'}" stroke-width="${2.4*k}"/>`+
+    `<text x="${x}" y="${y+(must?4.6:3.6)*k}" font-size="${(must?13:10)*k}" font-family="Nunito" font-weight="800" text-anchor="middle" fill="${got&&p.ra==='legendaire'?'#E8B94A':'#1F2A50'}">${got?'✓':must?'?':'★'}</text>`;
+    if(k<6.5||sel===p)h+=`<text x="${x}" y="${y-r-5*k}" font-size="${11*k}" font-family="Nunito" font-weight="800" text-anchor="middle" fill="#1F2A50" stroke="#fff" stroke-width="${3.5*k}" paint-order="stroke">${esc(nm(p).replace(/^(L'|Le |La |The |Il |El )/,''))}</text>`});
+  if(sel&&sel.kind!=='must'&&sel.kind!=='odd')h+=`<text x="${PX(sel.lon)}" y="${PY(sel.lat)-12*k}" font-size="${11.5*k}" font-family="Nunito" font-weight="800" text-anchor="middle" fill="#1F2A50" stroke="#fff" stroke-width="${3.5*k}" paint-order="stroke">${esc(nm(sel))}</text>`;
+  const px=PX(S.player.lon),py=PY(S.player.lat);
+  if(S.mode==='gps'&&S.acc)h+=`<circle cx="${px}" cy="${py}" r="${S.acc}" fill="#9ED8F5" fill-opacity=".25" stroke="#3d7fae" stroke-width="${1*k}"/>`;
+  h+=`<circle cx="${px}" cy="${py}" r="${20*k}" fill="#9ED8F5" fill-opacity=".45"/><circle cx="${px}" cy="${py}" r="${9*k}" fill="#1F2A50" stroke="#fff" stroke-width="${3.5*k}"/>`;
+  layer.innerHTML=h}
+function nearestMust(){let b=null,d=1e9;MUST.forEach(p=>{if(S.cap[p.id])return;const m=dist(S.player,p);if(m<d){d=m;b=p}});return b?{p:b,d}:null}
+function btn(txt,cls,fn){const b=document.createElement('button');b.textContent=txt;if(cls)b.className=cls;b.onclick=fn;$('acts').appendChild(b)}
+function sheet(){
+  const z=zone(),g=$('sheetGabi'),msg=$('sheetMsg');$('acts').innerHTML='';$('cnt').textContent=Object.keys(S.cap).length;
+  if(sel&&z===sel)sel=null;
+  if(z&&!sel&&!S.cap[z.id]){g.src='img/gabi-surpris.png';msg.textContent=t('inZone',{n:nm(z)});btn(t('takePhoto'),'pri',()=>openTir(z));return}
+  if(z&&!sel){g.src='img/gabi-content.png';msg.textContent=t('already',{n:nm(z)});btn(t('seeCard'),'',()=>openVig(z,true));btn(t('aroundShort'),'',openAround);return}
+  if(sel){const d=dist(S.player,sel);g.src='img/gabi-montre.png';msg.textContent=t('selInfo',{n:nm(sel),ty:typeLabel(sel),d:fmtD(d),m:mins(d),dir:dirOf(S.player,sel)});
+    if(S.mode==='demo')btn(t('goThere'),'pri',()=>walk(sel));if(z&&!S.cap[z.id])btn(t('takePhoto'),'',()=>openTir(z));else btn(t('aroundShort'),'',openAround);return}
+  const n=nearestMust();g.src=n?'img/gabi-montre.png':'img/gabi-clin-oeil.png';
+  if(!n){msg.textContent=t('allDone');btn(t('aroundShort'),'',openAround);return}
+  msg.textContent=t('nearest',{n:nm(n.p),d:fmtD(n.d),m:mins(n.d)})+' '+(S.mode==='demo'?t('tapMap'):t('walkReal'));
+  if(S.mode==='demo')btn(t('goThere'),'pri',()=>{sel=n.p;walk(n.p)});btn(t('aroundShort'),'',openAround)}
+let walking=null;
+const onIsl=(x,y)=>{const ifx=PX(5.3262),ify=PY(43.2799);return Math.hypot(x-ifx,y-ify)<260};
+function walk(to){
+  const from={...S.player},m=dist(from,to),boat=onIsl(PX(to.lon),PY(to.lat))!==onIsl(PX(from.lon),PY(from.lat));
+  const T=Math.min(2400,400+m*.8),t0=performance.now();toast(boat?t('boat'):t('walkMin',{m:mins(m)}));cancelAnimationFrame(walking);
+  const step=now=>{const p=Math.min(1,(now-t0)/T),e=p<.5?2*p*p:1-(-2*p+2)**2/2;S.player={lat:from.lat+(to.lat-from.lat)*e,lon:from.lon+(to.lon-from.lon)*e};drawPins();
+    if(p<1){walking=requestAnimationFrame(step);return}
+    save();const px=PX(S.player.lon),py=PY(S.player.lat);if(px<vb.x+vb.w*.15||px>vb.x+vb.w*.85||py<vb.y+vb.h*.15||py>vb.y+vb.h*.85)fitVB(S.player);
+    const z=zone();if(z){sel=null;if(!S.cap[z.id]){try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}toast(t('zoneToast',{n:nm(z)}))}}sheet();drawPins()};
+  walking=requestAnimationFrame(step)}
+let pd=null;
+svg.addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y,mv:false};svg.setPointerCapture(e.pointerId)});
+svg.addEventListener('pointermove',e=>{if(!pd)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y;if(Math.hypot(dx,dy)>6)pd.mv=true;if(pd.mv){vb.x=pd.vx-dx*k;vb.y=pd.vy-dy*k;svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`)}});
+svg.addEventListener('pointerup',e=>{if(!pd)return;const tap=!pd.mv;pd=null;if(!tap){drawPins();return}
+  const r=svg.getBoundingClientRect(),x=vb.x+(e.clientX-r.left)*k,y=vb.y+(e.clientY-r.top)*k,ll=toLL(x,y);
+  let hit=null,hd=1e9;ALL.forEach(p=>{const d=Math.hypot(PX(p.lon)-x,PY(p.lat)-y)/k;const lim=(p.kind==='must'?16:p.kind==='odd'?13:10);if(d<lim&&d<hd&&(p.kind==='must'||p.kind==='odd'||k<2.4||S.cap[p.id]||dist(S.player,p)<=320||sel===p)){hd=d;hit=p}});
+  if(hit){sel=hit;drawPins();sheet();return}
+  if(S.mode!=='demo'){toast(t('gpsMove'));return}
+  if(!pointOnLand(x,y)){$('sheetMsg').textContent=t('swim');$('sheetGabi').src='img/gabi-surpris.png';return}
+  sel=null;walk(ll)});
+const landPath=new Path2D(M.land||''),islPath=new Path2D(M.islands||''),ctx=document.createElement('canvas').getContext('2d');
+const pointOnLand=(x,y)=>ctx.isPointInPath(landPath,x,y)||ctx.isPointInPath(islPath,x,y);
+svg.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.15:1/1.15)},{passive:false});
+function zoom(f){const c=toLL(vb.x+vb.w/2,vb.y+vb.h/2);vb.w=Math.max(500,Math.min(9500,vb.w*f));fitVB(c)}
+$('zin').onclick=()=>zoom(.7);$('zout').onclick=()=>zoom(1/.7);$('zme').onclick=()=>{if(S.mode==='gps'||S.mode==='demo')fitVB(S.player)};
+new ResizeObserver(()=>{if($('carte').classList.contains('on'))fitVB()}).observe(svg);
+
+/* ---------- autour de moi ---------- */
+let acat='all';
+function openAround(){$('around').classList.add('on');renderAround()}
+$('toAround').onclick=()=>{$('around').classList.contains('on')?$('around').classList.remove('on'):openAround()};$('aClose').onclick=()=>$('around').classList.remove('on');
+function renderAround(){
+  const keys=['all','must','odd','nature','culture','food'];
+  $('cats').innerHTML=keys.map(c=>`<button data-c="${c}" aria-pressed="${c===acat}">${esc(c==='all'?t('all'):loc(CAT[c].l))}</button>`).join('');
+  $('cats').querySelectorAll('button').forEach(b=>b.onclick=()=>{acat=b.dataset.c;renderAround()});
+  const list=ALL.filter(p=>acat==='all'||p.kind===acat).map(p=>({p,d:dist(S.player,p)})).sort((a,b)=>a.d-b.d).slice(0,25);
+  $('alist').innerHTML=list.map(({p,d})=>`<li><button data-id="${p.id}"><span class="dot" style="background:${p.kind==='must'?X.rarc[p.ra]:CAT[p.kind].c}">${icon(p.kind)}</span><span class="ainfo"><b>${esc(nm(p))}</b><span>${esc(p.kind==='must'?loc(X.mustL)+' · '+typeLabel(p):typeLabel(p))} · ${fmtD(d)} · ${esc(dirOf(S.player,p))}</span></span>${S.cap[p.id]?`<span class="found">${esc(t('found'))}</span>`:''}</button></li>`).join('');
+  $('alist').querySelectorAll('button').forEach(b=>b.onclick=()=>{sel=BYID[b.dataset.id];$('around').classList.remove('on');if(vb.w>2600)vb.w=2200;fitVB(sel);sheet()})}
+
+/* ---------- photo ---------- */
+const touch=matchMedia('(pointer:coarse)').matches;
+let cur=null;
+function openTir(p){cur=p;$('tirNom').textContent=nm(p);$('vfVis').innerHTML=visual(p,null,'bw');$('alt').textContent=touch?t('noPhoto'):t('upload');show('tir')}
+$('shutter').onclick=()=>{if(touch)$('cam').click();else capture(null)};
+$('alt').onclick=()=>{if(touch)capture(null);else $('cam').click()};
+let camFor='tir';
+$('cam').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!cur)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.8);
+  if(camFor==='vig'){camFor='tir';if(!S.cap[cur.id])S.cap[cur.id]={t:Date.now()};S.cap[cur.id].photo=u;save();$('vVis').innerHTML=visual(cur,u);$('card').classList.remove('flip');toast(t('photoOk'))}else capture(u)};im.src=rd.result};rd.readAsDataURL(f)};
+function capture(photo){const f=$('flash');f.classList.add('on');setTimeout(()=>f.classList.remove('on'),70);
+  if(photo)$('vfVis').innerHTML=visual(cur,photo,'bw');
+  setTimeout(()=>{const v=$('vfVis').firstElementChild;if(v)v.classList.remove('bw')},120);
+  const was=S.cap[cur.id];S.cap[cur.id]={t:Date.now(),photo:photo||(was&&was.photo)||null};if(!was)S.order.push(cur.id);save();
+  setTimeout(()=>openVig(cur,false),1300)}
+$('tirBack').onclick=()=>show('carte');
+
+/* ---------- vignette ---------- */
+function openVig(p,fromAlbum){cur=p;const c=S.cap[p.id]||{};const card=$('card');card.classList.remove('flip');card.classList.toggle('leg',p.ra==='legendaire');
+  $('vVis').innerHTML=visual(p,c.photo);
+  const b=$('vBadge');b.textContent=typeLabel(p);b.className='badge '+(p.kind==='must'?'r-'+p.ra:'k-'+p.kind);
+  $('vNum').textContent=p.kind==='must'?'N° '+String(p.i+1).padStart(2,'0')+'/12':(p.kind==='odd'?'★ ':'')+t('find');
+  $('vNom').textContent=nm(p);
+  $('vSub').textContent=(p.kind==='must'?loc(X.chap[p.ch])+' · ':'')+(c.t?t('capturedOn')+' '+new Date(c.t).toLocaleString(S.lang,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')+(c.photo?'':' · '+t('replaceHint'));
+  $('vAnec').textContent=story(p);$('vPar').textContent=parentsTxt(p);
+  $('vOk').textContent=fromAlbum?t('backAlbum'):t('store');$('vOk').dataset.from=fromAlbum?'1':'';show('vignette');
+  if(!fromAlbum)setTimeout(()=>card.classList.add('flip'),1500)}
+$('vFlip').onclick=()=>$('card').classList.toggle('flip');$('card').onclick=()=>$('card').classList.toggle('flip');
+$('vPhoto').onclick=()=>{camFor='vig';$('cam').click()};
+$('vOk').onclick=()=>{if($('vOk').dataset.from)show('album');else{show('carte');toast(t('stored'))}};
+
+/* ---------- album ---------- */
+function renderAlbum(){const n=MUST.filter(p=>S.cap[p.id]).length,tot=Object.keys(S.cap).length;
+  $('aTitre').textContent=t('mustTitle',{n});$('aBar').style.width=(n/12*100)+'%';
+  const slot=(p,c)=>`<button class="slot${c?(p.ra==='legendaire'?' leg':''):' empty'}" data-id="${p.id}"><span class="sv">${visual(p,c&&c.photo,c?'':'bw')}</span><span>${esc(nm(p))}</span></button>`;
+  $('grid').innerHTML=X.chapOrder.map(ch=>MUST.filter(p=>p.ch===ch).map(p=>slot(p,S.cap[p.id])).join('')).join('');
+  const tr=S.order.map(id=>BYID[id]).filter(p=>p&&p.kind!=='must');
+  $('tTitre').textContent=t('treasures',{n:tr.length});$('tEmpty').textContent=tr.length?'':t('treasuresEmpty');$('tgrid').innerHTML=tr.map(p=>slot(p,S.cap[p.id])).join('');
+  document.querySelectorAll('#grid .slot,#tgrid .slot').forEach(b=>b.onclick=()=>{const p=BYID[b.dataset.id];if(S.cap[p.id])openVig(p,true);else{sel=p;show('carte');fitVB(p);sheet()}});
+  renderMini();const need=Math.max(0,10-tot);$('ordTxt').textContent=need?t('bookNeed',{n:need}):t('bookReady');$('btnOrder').disabled=!!need;$('btnFill').hidden=n>=12}
+function renderMini(){const pts=S.order.map(id=>BYID[id]).filter(Boolean);const m=$('mini');
+  let x0=PX(5.345),x1=PX(5.400),y0=PY(43.307),y1=PY(43.278);if(pts.some(p=>p.lon<5.34))x0=PX(5.318);
+  const w=x1-x0,h=y1-y0,kk=w/360;m.setAttribute('viewBox',`${x0} ${y0} ${w} ${h}`);
+  m.innerHTML=`<path d="${M.land||''}" fill="#F7F0E1" stroke="#1F2A50" stroke-width="${1.2*kk}"/><path d="${M.islands||''}" fill="#F7F0E1" stroke="#1F2A50" stroke-width="${1.2*kk}"/><path d="${(M.streets||{}).b||''}${(M.streets||{}).a||''}" fill="none" stroke="#fff" stroke-width="${1.6*kk}"/>`+
+  (pts.length>1?`<polyline points="${pts.map(p=>Math.round(PX(p.lon))+','+Math.round(PY(p.lat))).join(' ')}" fill="none" stroke="#6E58C8" stroke-width="${3*kk}" stroke-dasharray="${6*kk} ${5*kk}" stroke-linecap="round"/>`:'')+
+  pts.map((p,i)=>`<circle cx="${PX(p.lon)}" cy="${PY(p.lat)}" r="${9*kk}" fill="${p.kind==='must'?'#B9A7E8':CAT[p.kind].c}" stroke="#1F2A50" stroke-width="${2*kk}"/><text x="${PX(p.lon)}" y="${PY(p.lat)+4*kk}" font-size="${11*kk}" font-family="Nunito" font-weight="800" text-anchor="middle" fill="#1F2A50">${i+1}</text>`).join('');
+  let km=0;for(let i=1;i<pts.length;i++)km+=dist(pts[i-1],pts[i]);
+  $('parcTxt').textContent=pts.length?t('routeTxt',{n:pts.length,d:fmtD(km)}):t('routeEmpty')}
+$('btnOrder').onclick=()=>{$('code').textContent=S.code;$('modal').hidden=false};$('mClose').onclick=()=>{$('modal').hidden=true};
+$('btnFill').onclick=()=>{MUST.forEach(p=>{if(!S.cap[p.id]){S.cap[p.id]={t:Date.now(),photo:null};S.order.push(p.id)}});save();renderAlbum();toast(t('filled'))};
+$('btnReset').onclick=()=>{S.cap={};S.order=[];S.player={lat:43.3009,lon:5.3796};sel=null;save();renderAlbum();toast(t('newGame'))};
+$('toAlbum').onclick=()=>show('album');$('albBack').onclick=()=>show('carte');
+
+/* ---------- démarrage / GPS ---------- */
+let watchId=null,firstFix=true;
+function start(mode){S.mode=mode;show('carte');vb.w=2200;fitVB(mode==='demo'&&!S.order.length?{lat:43.2990,lon:5.3760}:S.player);sheet();
+  if(mode==='demo'&&!S.order.length&&!zone())$('sheetMsg').textContent=t('welcome')}
+$('goDemo').onclick=()=>start('demo');
+$('goGps').onclick=()=>{let done=false;firstFix=true;const fail=m=>{if(done)return;done=true;if(watchId!==null)try{navigator.geolocation.clearWatch(watchId)}catch(e){}start('demo');toast(m)};
+  try{if(!navigator.geolocation)return fail(t('gpsBlocked'));
+    watchId=navigator.geolocation.watchPosition(pos=>{const ll={lat:pos.coords.latitude,lon:pos.coords.longitude};
+      if(ll.lon<5.295||ll.lon>5.415||ll.lat<43.262||ll.lat>43.318)return fail(t('gpsFar'));
+      S.player=ll;S.acc=Math.round(pos.coords.accuracy||0);
+      if(!done){done=true;start('gps');toast(t('gpsOk',{a:S.acc}))}else{drawPins();if(firstFix){firstFix=false;fitVB(S.player)}const z=zone();sheet()}},
+      ()=>fail(t('gpsBlocked')),{enableHighAccuracy:true,timeout:10000,maximumAge:5000});
+    setTimeout(()=>fail(t('gpsBlocked')),11000)}catch(e){fail(t('gpsBlocked'))}};
+applyLang();
+}
+</script>
+</body>
+</html>
